@@ -5,560 +5,594 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>赵梦祥 - 智能座舱测试工程师</title>
 <style>
-/* ===== RESET & BASE ===== */
+/* ===== RESET ===== */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --primary:#00e5ff;--primary-dim:rgba(0,229,255,.15);
-  --accent:#7c4dff;--accent-dim:rgba(124,77,255,.15);
-  --bg:#06090f;--card:rgba(12,18,30,.75);
-  --text:#c8d6e5;--text-bright:#f0f4f8;
-  --border:rgba(0,229,255,.12);
-  --glow:0 0 30px rgba(0,229,255,.15);
+  --primary:#64ffda;--primary-rgb:100,255,218;
+  --accent:#7b61ff;--accent-rgb:123,97,255;
+  --bg-deep:#0a0f1c;--bg-card:#111827;--bg-card-hover:#1a2332;
+  --text:#94a3b8;--text-bright:#e2e8f0;--text-white:#f8fafc;
+  --border:rgba(100,255,218,.1);
+  --section-gap:100px;
 }
 html{scroll-behavior:smooth;overflow-x:hidden}
-body{font-family:'SF Pro Display',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
-::selection{background:var(--primary);color:#000}
-::-webkit-scrollbar{width:6px}
+body{font-family:'SF Pro Display',-apple-system,'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;background:var(--bg-deep);color:var(--text);line-height:1.75;overflow-x:hidden}
+::selection{background:var(--primary);color:#0a0f1c}
+::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(0,229,255,.25);border-radius:3px}
+::-webkit-scrollbar-thumb{background:rgba(100,255,218,.2);border-radius:10px}
 
-/* ===== PARTICLE CANVAS ===== */
-#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* ===== CANVAS ===== */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
 
-/* ===== GRID OVERLAY ===== */
-.grid-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;
-  background-image:
-    linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
-  background-size:60px 60px;
-}
+/* ===== CURSOR GLOW ===== */
+.cursor-glow{position:fixed;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(100,255,218,.06) 0%,transparent 70%);
+  transform:translate(-50%,-50%);transition:opacity .3s}
 
-/* ===== NAV ===== */
-.nav{position:fixed;top:0;left:0;width:100%;z-index:100;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;
-  background:rgba(6,9,15,.7);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all .4s}
-.nav.scrolled{padding:10px 40px;box-shadow:0 4px 30px rgba(0,0,0,.4)}
-.nav-logo{font-size:20px;font-weight:700;color:var(--primary);letter-spacing:2px;text-transform:uppercase}
-.nav-logo span{color:var(--accent)}
-.nav-links{display:flex;gap:28px;list-style:none}
-.nav-links a{color:var(--text);text-decoration:none;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;position:relative;transition:color .3s}
-.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--primary);transition:width .3s}
-.nav-links a:hover{color:var(--primary)}
-.nav-links a:hover::after{width:100%}
-.nav-links a.active{color:var(--primary)}
-.nav-links a.active::after{width:100%}
+/* ===== LAYOUT ===== */
+.page-wrapper{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 24px}
+
+/* ===== SIDE NAV ===== */
+.side-nav{position:fixed;right:32px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:20px;align-items:center}
+.side-nav a{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(100,255,218,.3);background:transparent;transition:all .3s;position:relative}
+.side-nav a:hover,.side-nav a.active{background:var(--primary);border-color:var(--primary);box-shadow:0 0 12px rgba(100,255,218,.4)}
+.side-nav a::after{content:attr(data-label);position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--primary);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.side-nav a:hover::after{opacity:1}
 
 /* ===== HERO ===== */
-.hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 40px 80px;overflow:hidden}
-.hero-content{text-align:center;max-width:800px}
-.hero-badge{display:inline-block;padding:6px 20px;border:1px solid var(--primary);border-radius:30px;font-size:12px;letter-spacing:3px;color:var(--primary);text-transform:uppercase;margin-bottom:24px;animation:fadeInDown .8s ease-out}
-.hero-name{font-size:clamp(42px,8vw,80px);font-weight:800;line-height:1.1;margin-bottom:16px;animation:fadeInUp .8s ease-out}
-.hero-name .first{color:var(--text-bright)}
-.hero-name .last{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero-title{font-size:clamp(16px,3vw,22px);color:var(--text);letter-spacing:4px;margin-bottom:36px;animation:fadeInUp 1s ease-out}
-.hero-title .typing-cursor{display:inline-block;width:2px;height:1.1em;background:var(--primary);margin-left:4px;animation:blink 1s step-end infinite;vertical-align:text-bottom}
-.hero-stats{display:flex;justify-content:center;gap:50px;animation:fadeInUp 1.2s ease-out}
-.hero-stat{text-align:center}
-.hero-stat-num{font-size:36px;font-weight:700;color:var(--primary);display:block}
-.hero-stat-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(200,214,229,.5)}
-.scroll-indicator{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;animation:float 2s ease-in-out infinite}
-.scroll-indicator span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(200,214,229,.3)}
-.scroll-arrow{width:20px;height:20px;border-right:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:rotate(45deg);opacity:.5}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 80px}
+.hero-greeting{font-size:15px;color:var(--primary);letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;font-weight:500;opacity:0;animation:fadeUp .8s .2s forwards}
+.hero-name{font-size:clamp(40px,7vw,72px);font-weight:800;color:var(--text-white);line-height:1.1;margin-bottom:12px;opacity:0;animation:fadeUp .8s .4s forwards}
+.hero-title{font-size:clamp(28px,4vw,48px);font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:28px;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-desc{max-width:540px;font-size:16px;line-height:1.9;color:var(--text);margin-bottom:36px;opacity:0;animation:fadeUp .8s .8s forwards}
+.hero-stats{display:flex;gap:48px;opacity:0;animation:fadeUp .8s 1s forwards}
+.hero-stat .num{font-size:36px;font-weight:800;color:var(--text-white)}
+.hero-stat .num span{color:var(--primary)}
+.hero-stat .label{font-size:12px;color:var(--text);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.hero-actions{display:flex;gap:16px;margin-top:36px;opacity:0;animation:fadeUp .8s 1.1s forwards}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border:1.5px solid var(--primary);color:var(--primary);border-radius:8px;text-decoration:none;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;transition:all .3s;background:transparent}
+.btn-primary:hover{background:rgba(100,255,218,.08);box-shadow:0 0 20px rgba(100,255,218,.15)}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#0a0f1c;border:none;border-radius:8px;text-decoration:none;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;transition:all .3s}
+.btn-secondary:hover{box-shadow:0 0 30px rgba(100,255,218,.3);transform:translateY(-2px)}
 
-/* ===== SECTIONS ===== */
-.section{position:relative;z-index:1;padding:100px 40px;max-width:1100px;margin:0 auto}
-.section-header{text-align:center;margin-bottom:60px}
-.section-tag{display:inline-block;padding:4px 14px;border:1px solid var(--accent);border-radius:20px;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
-.section-title{font-size:clamp(28px,5vw,42px);font-weight:700;color:var(--text-bright)}
-.section-title span{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== SECTION COMMON ===== */
+.section{padding:var(--section-gap) 0}
+.section-header{margin-bottom:56px}
+.section-label{font-size:13px;color:var(--primary);letter-spacing:3px;text-transform:uppercase;font-weight:600;margin-bottom:12px}
+.section-title{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--text-white)}
+.section-line{width:60px;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:2px;margin-top:16px}
 
 /* ===== SKILLS ===== */
-.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
-.skill-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden}
-.skill-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--primary),var(--accent));transform:scaleX(0);transform-origin:left;transition:transform .6s}
-.skill-card:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.25);box-shadow:var(--glow)}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.skill-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden}
+.skill-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--accent));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.skill-card:hover{border-color:rgba(100,255,218,.25);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.3)}
 .skill-card:hover::before{transform:scaleX(1)}
-.skill-card.revealed{animation:slideUp .6s ease-out forwards}
-.skill-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
-.skill-icon.linux{background:linear-gradient(135deg,#f9a825,#ff6f00);color:#000}
-.skill-icon.adb{background:linear-gradient(135deg,#66bb6a,#2e7d32);color:#fff}
-.skill-icon.car{background:linear-gradient(135deg,#42a5f5,#1565c0);color:#fff}
-.skill-icon.adas{background:linear-gradient(135deg,#ab47bc,#6a1b9a);color:#fff}
-.skill-icon.python{background:linear-gradient(135deg,#ffd54f,#4fc3f7);color:#000}
-.skill-icon.tools{background:linear-gradient(135deg,#ef5350,#c62828);color:#fff}
-.skill-name{font-size:16px;font-weight:600;color:var(--text-bright);margin-bottom:8px}
-.skill-desc{font-size:13px;color:rgba(200,214,229,.6);line-height:1.7}
-.skill-bar-wrap{margin-top:14px;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
-.skill-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--accent));width:0;transition:width 1.5s cubic-bezier(.25,.46,.45,.94)}
+.skill-icon{width:44px;height:44px;border-radius:12px;background:rgba(100,255,218,.08);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
+.skill-card h3{font-size:16px;font-weight:700;color:var(--text-white);margin-bottom:10px}
+.skill-card p{font-size:13.5px;color:var(--text);line-height:1.8}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.skill-tag{padding:4px 12px;border-radius:20px;font-size:11px;letter-spacing:.5px;background:rgba(100,255,218,.06);color:var(--primary);border:1px solid rgba(100,255,218,.12)}
 
-/* ===== TIMELINE ===== */
+/* ===== EXPERIENCE TIMELINE ===== */
 .timeline{position:relative;padding-left:40px}
-.timeline::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--primary),var(--accent),transparent)}
-.timeline-item{position:relative;margin-bottom:50px;opacity:0;transform:translateX(-30px);transition:all .6s ease-out}
-.timeline-item.revealed{opacity:1;transform:translateX(0)}
-.timeline-dot{position:absolute;left:-33px;top:6px;width:16px;height:16px;border-radius:50%;border:3px solid var(--primary);background:var(--bg);z-index:2;transition:all .3s}
-.timeline-dot::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:var(--primary);opacity:0;transition:opacity .3s}
-.timeline-item:hover .timeline-dot{box-shadow:0 0 20px rgba(0,229,255,.5)}
-.timeline-item:hover .timeline-dot::after{opacity:1}
-.timeline-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 32px;transition:all .4s}
-.timeline-card:hover{border-color:rgba(0,229,255,.25);box-shadow:var(--glow)}
-.timeline-date{display:inline-block;padding:4px 12px;background:var(--primary-dim);border-radius:6px;font-size:12px;color:var(--primary);font-weight:600;letter-spacing:1px;margin-bottom:12px}
-.timeline-role{font-size:18px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
-.timeline-company{font-size:14px;color:var(--accent);margin-bottom:14px}
-.timeline-desc{font-size:13.5px;color:rgba(200,214,229,.65);line-height:1.8}
-.timeline-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.timeline-tag{padding:3px 10px;border-radius:6px;font-size:11px;background:rgba(124,77,255,.1);color:rgba(124,77,255,.8);border:1px solid rgba(124,77,255,.15)}
+.timeline::before{content:'';position:absolute;left:14px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--primary),var(--accent),transparent)}
+.timeline-item{position:relative;margin-bottom:48px}
+.timeline-item:last-child{margin-bottom:0}
+.timeline-dot{position:absolute;left:-40px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--bg-deep);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;z-index:2}
+.timeline-dot::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 12px rgba(100,255,218,.5)}
+.timeline-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:32px;transition:all .4s}
+.timeline-card:hover{border-color:rgba(100,255,218,.25);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.timeline-date{display:inline-block;font-size:12px;color:var(--primary);letter-spacing:2px;font-weight:600;margin-bottom:10px;padding:4px 14px;background:rgba(100,255,218,.06);border-radius:20px}
+.timeline-card h3{font-size:20px;font-weight:700;color:var(--text-white);margin-bottom:4px}
+.timeline-card .subtitle{font-size:14px;color:var(--accent);font-weight:500;margin-bottom:16px}
+.timeline-card .desc{font-size:14px;color:var(--text);margin-bottom:16px;line-height:1.8}
+.timeline-card ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.timeline-card li{font-size:13.5px;color:var(--text);padding-left:20px;position:relative;line-height:1.8}
+.timeline-card li::before{content:'▹';position:absolute;left:0;color:var(--primary);font-size:14px}
 
 /* ===== EDUCATION ===== */
-.edu-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px;text-align:center;max-width:600px;margin:0 auto;position:relative;overflow:hidden}
-.edu-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,var(--primary-dim),transparent,var(--accent-dim),transparent);animation:rotate 8s linear infinite;opacity:.3}
-@keyframes rotate{to{transform:rotate(360deg)}}
-.edu-inner{position:relative;z-index:1}
-.edu-icon{font-size:48px;margin-bottom:16px}
-.edu-school{font-size:22px;font-weight:700;color:var(--text-bright);margin-bottom:6px}
-.edu-major{font-size:15px;color:var(--primary);margin-bottom:6px}
-.edu-time{font-size:13px;color:rgba(200,214,229,.4);margin-bottom:16px}
-.edu-detail{font-size:13.5px;color:rgba(200,214,229,.6);line-height:1.8}
+.edu-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:40px;display:flex;gap:40px;align-items:flex-start;transition:all .4s}
+.edu-card:hover{border-color:rgba(100,255,218,.25);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.edu-icon{width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,rgba(100,255,218,.1),rgba(123,97,255,.1));display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.edu-info h3{font-size:22px;font-weight:700;color:var(--text-white);margin-bottom:6px}
+.edu-info .edu-meta{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+.edu-info .edu-meta span{font-size:13px;color:var(--text);display:flex;align-items:center;gap:6px}
+.edu-info .edu-meta span em{font-style:normal;color:var(--primary)}
+.edu-courses{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.edu-courses span{padding:5px 14px;border-radius:20px;font-size:12px;background:rgba(123,97,255,.08);color:rgba(123,97,255,.9);border:1px solid rgba(123,97,255,.15)}
 
-/* ===== SELF EVALUATION ===== */
-.eval-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.eval-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;transition:all .4s}
-.eval-item:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.25);box-shadow:var(--glow)}
-.eval-icon{font-size:32px;margin-bottom:12px}
-.eval-title{font-size:15px;font-weight:600;color:var(--text-bright);margin-bottom:8px}
-.eval-desc{font-size:13px;color:rgba(200,214,229,.55);line-height:1.7}
+/* ===== ABOUT / STRENGTHS ===== */
+.strengths-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.strength-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center;transition:all .4s;position:relative;overflow:hidden}
+.strength-card:hover{border-color:rgba(100,255,218,.25);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.strength-icon{font-size:36px;margin-bottom:16px;display:block}
+.strength-card h3{font-size:16px;font-weight:700;color:var(--text-white);margin-bottom:10px}
+.strength-card p{font-size:13px;color:var(--text);line-height:1.8}
 
 /* ===== CONTACT ===== */
-.contact-section{text-align:center;padding:80px 40px 120px;position:relative;z-index:1}
-.contact-cards{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;margin-top:40px}
-.contact-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:30px 40px;min-width:220px;transition:all .4s}
-.contact-card:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.3);box-shadow:var(--glow)}
-.contact-icon{font-size:28px;margin-bottom:10px}
-.contact-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(200,214,229,.4);margin-bottom:6px}
-.contact-value{font-size:16px;font-weight:600;color:var(--text-bright)}
-.contact-value a{color:var(--primary);text-decoration:none}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.contact-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;display:flex;align-items:center;gap:20px;transition:all .4s;text-decoration:none}
+.contact-card:hover{border-color:rgba(100,255,218,.25);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.contact-icon{width:52px;height:52px;border-radius:14px;background:rgba(100,255,218,.06);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.contact-card .contact-label{font-size:12px;color:var(--text);letter-spacing:1px;text-transform:uppercase}
+.contact-card .contact-value{font-size:15px;color:var(--text-white);font-weight:600;margin-top:2px}
 
 /* ===== FOOTER ===== */
-.footer{text-align:center;padding:30px;font-size:12px;color:rgba(200,214,229,.2);letter-spacing:2px;position:relative;z-index:1;border-top:1px solid var(--border)}
+.footer{text-align:center;padding:60px 0 40px;border-top:1px solid var(--border);margin-top:var(--section-gap)}
+.footer p{font-size:13px;color:var(--text)}
+.footer .heart{color:var(--primary)}
 
-/* ===== ANIMATIONS ===== */
-@keyframes fadeInDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
-@keyframes blink{50%{opacity:0}}
-@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
-@keyframes glow-pulse{0%,100%{box-shadow:0 0 20px rgba(0,229,255,.1)}50%{box-shadow:0 0 40px rgba(0,229,255,.25)}}
-
-.reveal{opacity:0;transform:translateY(40px);transition:all .7s ease-out}
-.reveal.revealed{opacity:1;transform:translateY(0)}
+/* ===== SCROLL REVEAL ===== */
+.reveal{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.4,0,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
 
 /* ===== RESPONSIVE ===== */
 @media(max-width:768px){
-  .nav{padding:12px 20px}
-  .nav-links{display:none}
-  .hero{padding:100px 20px 60px}
-  .hero-stats{gap:24px}
-  .hero-stat-num{font-size:28px}
-  .section{padding:60px 20px}
-  .timeline{padding-left:30px}
-  .timeline-dot{left:-23px}
+  .page-wrapper{padding:0 20px}
+  .side-nav{display:none}
+  .hero{padding:100px 0 60px}
+  .hero-stats{gap:28px;flex-wrap:wrap}
+  .hero-actions{flex-direction:column}
   .skills-grid{grid-template-columns:1fr}
-  .contact-cards{flex-direction:column;align-items:center}
+  .edu-card{flex-direction:column;gap:20px}
+  .strengths-grid{grid-template-columns:1fr 1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .timeline{padding-left:32px}
 }
+@media(max-width:480px){
+  .strengths-grid{grid-template-columns:1fr}
+}
+
+/* ===== MOBILE NAV ===== */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,15,28,.92);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 0 env(safe-area-inset-bottom,8px)}
+.mobile-nav-inner{display:flex;justify-content:space-around;align-items:center}
+.mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text);font-size:10px;letter-spacing:.5px;transition:color .3s;padding:4px 8px}
+.mobile-nav a.active,.mobile-nav a:hover{color:var(--primary)}
+.mobile-nav a .m-icon{font-size:18px}
+@media(max-width:768px){.mobile-nav{display:block}}
 </style>
 </head>
 <body>
 
-<!-- Particle Canvas -->
-<canvas id="particles"></canvas>
-<div class="grid-overlay"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
 
-<!-- Navigation -->
-<nav class="nav" id="nav">
-  <div class="nav-logo">Z<span>.</span>MX</div>
-  <ul class="nav-links">
-    <li><a href="#hero" class="active">首页</a></li>
-    <li><a href="#skills">技能</a></li>
-    <li><a href="#experience">经历</a></li>
-    <li><a href="#education">教育</a></li>
-    <li><a href="#about">关于</a></li>
-    <li><a href="#contact">联系</a></li>
-  </ul>
+<!-- Side Navigation -->
+<nav class="side-nav" id="sideNav">
+  <a href="#hero" data-label="首页" class="active"></a>
+  <a href="#skills" data-label="技能"></a>
+  <a href="#experience" data-label="经历"></a>
+  <a href="#education" data-label="教育"></a>
+  <a href="#about" data-label="关于"></a>
+  <a href="#contact" data-label="联系"></a>
 </nav>
 
-<!-- ===== HERO ===== -->
-<section class="hero" id="hero">
-  <div class="hero-content">
-    <div class="hero-badge">🚗 智能座舱测试工程师</div>
-    <h1 class="hero-name">
-      <span class="first">赵</span><span class="last">梦祥</span>
-    </h1>
-    <p class="hero-title">
-      <span id="typewriter"></span><span class="typing-cursor"></span>
-    </p>
+<!-- Mobile Navigation -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="#hero" class="active"><span class="m-icon">🏠</span>首页</a>
+    <a href="#skills"><span class="m-icon">⚡</span>技能</a>
+    <a href="#experience"><span class="m-icon">💼</span>经历</a>
+    <a href="#education"><span class="m-icon">🎓</span>教育</a>
+    <a href="#contact"><span class="m-icon">📬</span>联系</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-greeting">你好，我是</div>
+    <h1 class="hero-name">赵梦祥</h1>
+    <h2 class="hero-title">智能座舱测试工程师</h2>
+    <p class="hero-desc">专注于车载智能座舱系统的功能测试与质量保障，拥有蓝牙、语音、多媒体等模块的深度测试经验。熟悉 Linux、ADB 调试与车载系统架构，致力于打造更安全、更智能的出行体验。</p>
     <div class="hero-stats">
-      <div class="hero-stat"><span class="hero-stat-num" data-target="25">0</span><span class="hero-stat-label">年龄</span></div>
-      <div class="hero-stat"><span class="hero-stat-num" data-target="1">0</span><span class="hero-stat-label">年+经验</span></div>
-      <div class="hero-stat"><span class="hero-stat-num" data-target="2">0</span><span class="hero-stat-label">项目</span></div>
+      <div class="hero-stat">
+        <div class="num">1<span>+</span></div>
+        <div class="label">年测试经验</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">2<span>+</span></div>
+        <div class="label">核心项目</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">3<span>+</span></div>
+        <div class="label">测试模块</div>
+      </div>
     </div>
-  </div>
-  <div class="scroll-indicator">
-    <span>Scroll</span>
-    <div class="scroll-arrow"></div>
-  </div>
-</section>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">📬 联系我</a>
+      <a href="#experience" class="btn-secondary">查看经历 →</a>
+    </div>
+  </section>
 
-<!-- ===== SKILLS ===== -->
-<section class="section" id="skills">
-  <div class="section-header reveal">
-    <div class="section-tag">Skills</div>
-    <h2 class="section-title">专业<span>技能</span></h2>
-  </div>
-  <div class="skills-grid">
-    <div class="skill-card reveal">
-      <div class="skill-icon linux">🐧</div>
-      <div class="skill-name">Linux 系统操作</div>
-      <div class="skill-desc">熟练掌握文件管理、文本处理（grep/tail -f）、进程管理、权限管理、远程连接（ssh/scp），独立完成车机系统日志抓取与分析</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-width="90%"></div></div>
+  <!-- ===== SKILLS ===== -->
+  <section class="section" id="skills">
+    <div class="section-header reveal">
+      <div class="section-label">Professional Skills</div>
+      <h2 class="section-title">专业技能</h2>
+      <div class="section-line"></div>
     </div>
-    <div class="skill-card reveal">
-      <div class="skill-icon adb">📱</div>
-      <div class="skill-name">ADB 调试</div>
-      <div class="skill-desc">精通设备连接、文件传输、应用管理、logcat 日志监控、Monkey 稳定性测试、启动时间获取、截屏录屏等全链路操作</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-width="88%"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-icon car">🚘</div>
-      <div class="skill-name">智能座舱测试</div>
-      <div class="skill-desc">熟悉完整测试流程：需求评审 → 用例编写 → 冒烟测试 → 全量测试 → Bug 跟踪 → 回归测试 → 测试报告</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-width="85%"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-icon adas">🛡️</div>
-      <div class="skill-name">车载系统 & ADAS</div>
-      <div class="skill-desc">了解安卓/QNX/鸿蒙车机系统，掌握车身五大域及 CAN 总线通信，熟悉 ACC、LKA、AEB、APA、NOA 等 ADAS 功能</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-width="80%"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-icon python">🐍</div>
-      <div class="skill-name">Python 编程</div>
-      <div class="skill-desc">掌握 Python 基础语法，能够阅读和调试测试脚本，具备基本的自动化测试思维</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-width="65%"></div></div>
-    </div>
-    <div class="skill-card reveal">
-      <div class="skill-icon tools">🔧</div>
-      <div class="skill-name">工具链</div>
-      <div class="skill-desc">熟练使用 Jira/禅道进行 Bug 管理，飞书/企业微信团队协作，MobaXterm 远程连接调试</div>
-      <div class="skill-bar-wrap"><div class="skill-bar" data-width="90%"></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== PROJECT EXPERIENCE ===== -->
-<section class="section" id="experience">
-  <div class="section-header reveal">
-    <div class="section-tag">Experience</div>
-    <h2 class="section-title">项目<span>经历</span></h2>
-  </div>
-  <div class="timeline">
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-card">
-        <span class="timeline-date">2025.01 - 至今</span>
-        <h3 class="timeline-role">智能座舱测试工程师（蓝牙与语音模块）</h3>
-        <p class="timeline-company">某新能源车企</p>
-        <p class="timeline-desc">
-          负责车载蓝牙电话、蓝牙音乐、语音助手模块的功能测试与实车验证。覆盖蓝牙配对/连接/断开、通话质量、语音唤醒/识别/指令执行等场景。参与 OTA 升级后的回归测试，验证核心功能一致性。在不同噪声环境下进行语音识别测试，使用 MobaXterm 远程连接车机进行日志抓取与问题复现。
-        </p>
-        <div class="timeline-tags">
-          <span class="timeline-tag">蓝牙测试</span>
-          <span class="timeline-tag">语音助手</span>
-          <span class="timeline-tag">实车验证</span>
-          <span class="timeline-tag">OTA 回归</span>
-          <span class="timeline-tag">兼容性测试</span>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-icon">🐧</div>
+        <h3>Linux 系统操作</h3>
+        <p>熟练掌握文件管理、文本处理、进程管理、权限管理、远程连接等常用命令，能够独立完成车机系统的日志抓取与分析。</p>
+        <div class="skill-tags">
+          <span class="skill-tag">cp/mv/rm/tar</span>
+          <span class="skill-tag">grep/tail -f</span>
+          <span class="skill-tag">ps/kill/top</span>
+          <span class="skill-tag">ssh/scp</span>
+          <span class="skill-tag">chmod</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">📱</div>
+        <h3>ADB 调试</h3>
+        <p>熟练掌握设备连接、文件传输、应用管理、日志监控、Monkey 稳定性测试、启动时间获取、截屏录屏等操作。</p>
+        <div class="skill-tags">
+          <span class="skill-tag">adb shell</span>
+          <span class="skill-tag">logcat</span>
+          <span class="skill-tag">push/pull</span>
+          <span class="skill-tag">Monkey</span>
+          <span class="skill-tag">install</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🚗</div>
+        <h3>智能座舱测试</h3>
+        <p>熟悉完整测试流程，包括需求评审、用例编写与评审、冒烟测试、全量测试、Bug 提交与跟踪、回归测试、测试报告编写。</p>
+        <div class="skill-tags">
+          <span class="skill-tag">需求评审</span>
+          <span class="skill-tag">用例设计</span>
+          <span class="skill-tag">回归测试</span>
+          <span class="skill-tag">测试报告</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🏎️</div>
+        <h3>车载系统 & ADAS</h3>
+        <p>熟悉安卓车机、QNX、鸿蒙系统的区别与特点，掌握车身五大域及 CAN 总线通信基础，了解 ADAS 智能驾驶功能概念。</p>
+        <div class="skill-tags">
+          <span class="skill-tag">ACC</span>
+          <span class="skill-tag">LKA</span>
+          <span class="skill-tag">AEB</span>
+          <span class="skill-tag">APA</span>
+          <span class="skill-tag">NOA</span>
+          <span class="skill-tag">CAN</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🐍</div>
+        <h3>Python 编程</h3>
+        <p>掌握 Python 基础语法，能够阅读和调试开发提供的测试脚本，具备基本的自动化测试思维。</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">脚本调试</span>
+          <span class="skill-tag">自动化测试</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🔧</div>
+        <h3>工具链</h3>
+        <p>熟练使用 Jira/禅道进行 Bug 管理，飞书/企业微信进行团队协作，MobaXterm 进行远程连接调试。</p>
+        <div class="skill-tags">
+          <span class="skill-tag">Jira</span>
+          <span class="skill-tag">禅道</span>
+          <span class="skill-tag">飞书</span>
+          <span class="skill-tag">MobaXterm</span>
         </div>
       </div>
     </div>
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-card">
-        <span class="timeline-date">2024.02 - 2025.01</span>
-        <h3 class="timeline-role">智能座舱测试工程师（多媒体模块）</h3>
-        <p class="timeline-company">某新能源车企</p>
-        <p class="timeline-desc">
-          负责车载多媒体模块系统测试，涵盖在线/本地音乐、视频播放、蓝牙音乐、USB 音乐、FM/AM 收音机等功能。使用 ADB 实时监控日志定位问题，通过 Monkey 进行 10000+ 次随机操作的稳定性测试，发现并提交多个 crash/ANR 问题。通过 Jira 全流程管理 Bug 生命周期。
-        </p>
-        <div class="timeline-tags">
-          <span class="timeline-tag">多媒体测试</span>
-          <span class="timeline-tag">ADB 调试</span>
-          <span class="timeline-tag">Monkey 测试</span>
-          <span class="timeline-tag">Jira</span>
-          <span class="timeline-tag">台架 & 实车</span>
-        </div>
-      </div>
-    </div>
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-card">
-        <span class="timeline-date">2022.10 - 2024.02</span>
-        <h3 class="timeline-role">汽车销售顾问</h3>
-        <p class="timeline-company">车界乐汽车销售有限公司</p>
-        <p class="timeline-desc">
-          深入了解汽车产品功能与用户需求，积累丰富的汽车行业知识。负责客户需求分析与产品推荐，锻炼了沟通能力和问题分析能力，为转型车载测试奠定了行业认知基础。
-        </p>
-        <div class="timeline-tags">
-          <span class="timeline-tag">汽车行业</span>
-          <span class="timeline-tag">需求分析</span>
-          <span class="timeline-tag">客户沟通</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- ===== EDUCATION ===== -->
-<section class="section" id="education">
-  <div class="section-header reveal">
-    <div class="section-tag">Education</div>
-    <h2 class="section-title">教育<span>背景</span></h2>
-  </div>
-  <div class="edu-card reveal">
-    <div class="edu-inner">
+  <!-- ===== EXPERIENCE ===== -->
+  <section class="section" id="experience">
+    <div class="section-header reveal">
+      <div class="section-label">Work Experience</div>
+      <h2 class="section-title">项目经历</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline">
+      <!-- EXP 1 -->
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <span class="timeline-date">2025.01 — 至今</span>
+          <h3>智能座舱测试工程师</h3>
+          <div class="subtitle">某新能源车企 · 蓝牙与语音模块</div>
+          <div class="desc">负责车载蓝牙电话、蓝牙音乐、语音助手模块的功能测试与实车验证。测试内容包括蓝牙配对/连接/断开、蓝牙电话接听/挂断/通话质量、语音唤醒/识别/指令执行等。同时参与 OTA 升级后的回归测试。</div>
+          <ul>
+            <li>负责蓝牙模块测试，验证手机与车机的蓝牙配对、自动回连、多设备切换、蓝牙电话音质、蓝牙音乐播放等功能，覆盖 iOS 和 Android 主流机型的兼容性测试</li>
+            <li>负责语音助手模块测试，验证语音唤醒词识别率、语音指令执行准确性，在不同噪声环境下进行语音识别测试</li>
+            <li>参与实车测试，在静态和动态场景下验证蓝牙和语音功能的稳定性，使用 tail -f 实时监控车机日志</li>
+            <li>参与 OTA 升级后的回归测试，确保升级不引入新问题</li>
+            <li>使用 MobaXterm 远程连接车机系统进行日志抓取和问题复现，协助开发定位问题根因</li>
+          </ul>
+        </div>
+      </div>
+      <!-- EXP 2 -->
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <span class="timeline-date">2024.02 — 2025.01</span>
+          <h3>智能座舱测试工程师</h3>
+          <div class="subtitle">某新能源车企 · 多媒体模块</div>
+          <div class="desc">负责车载智能座舱多媒体模块的系统测试，涵盖在线/本地音乐播放、视频播放、蓝牙音乐、USB 音乐、FM/AM 收音机等功能的测试验证工作。测试环境包括台架测试和实车测试。</div>
+          <ul>
+            <li>参与需求评审，根据功能规范和需求文档编写测试用例，并进行用例评审后上传至用例库</li>
+            <li>在台架环境下对多媒体功能进行基础验证，包括音乐播放/暂停/切歌/进度拖拽、音量调节、音源切换等功能测试</li>
+            <li>使用 ADB 命令连接车机系统，通过 adb logcat 实时监控系统日志，结合 grep 过滤关键字定位问题</li>
+            <li>使用 Monkey 对多媒体应用进行稳定性测试，随机操作 10000+ 次，分析日志中的 crash/ANR/exception 信息</li>
+            <li>通过 Jira 提交 Bug，详细记录操作步骤、预期结果、实际结果，跟踪修复进度并进行回归测试</li>
+            <li>每日编写测试日报，每个版本迭代结束后编写测试报告，汇总测试覆盖率与 Bug 修复情况</li>
+          </ul>
+        </div>
+      </div>
+      <!-- EXP 3 -->
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <span class="timeline-date">2022.10 — 2024.02</span>
+          <h3>汽车销售顾问</h3>
+          <div class="subtitle">汽车行业</div>
+          <div class="desc">从事汽车销售工作，积累了丰富的汽车行业知识与客户沟通经验，为后续转型智能座舱测试奠定了行业认知基础。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EDUCATION ===== -->
+  <section class="section" id="education">
+    <div class="section-header reveal">
+      <div class="section-label">Education</div>
+      <h2 class="section-title">教育背景</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="edu-card reveal">
       <div class="edu-icon">🎓</div>
-      <h3 class="edu-school">黄河科技大学</h3>
-      <p class="edu-major">电气工程及其自动化 · 本科</p>
-      <p class="edu-time">2017.10 - 2021.07</p>
-      <p class="edu-detail">
-        主修单片机、PLC、电机原理、电路、数电与模电。在校期间参与电控星三角形降压启动项目，负责电气系统的设计与调试，具备扎实的电子电气基础，对汽车电子系统有较好的理解能力。
-      </p>
+      <div class="edu-info">
+        <h3>黄河科技大学</h3>
+        <div class="edu-meta">
+          <span><em>专业</em> 电气工程及其自动化</span>
+          <span><em>学历</em> 本科</span>
+          <span><em>时间</em> 2017.10 — 2021.07</span>
+        </div>
+        <p style="font-size:14px;color:var(--text);margin-bottom:12px">主修课程：</p>
+        <div class="edu-courses">
+          <span>单片机</span>
+          <span>PLC</span>
+          <span>电机原理</span>
+          <span>电路</span>
+          <span>数电与模电</span>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ===== SELF EVALUATION ===== -->
-<section class="section" id="about">
-  <div class="section-header reveal">
-    <div class="section-tag">About</div>
-    <h2 class="section-title">自我<span>评价</span></h2>
-  </div>
-  <div class="eval-grid">
-    <div class="eval-item reveal">
-      <div class="eval-icon">⚡</div>
-      <div class="eval-title">专业背景</div>
-      <div class="eval-desc">电气工程专业 + 汽车行业经验，对汽车电子系统和车载产品有深入理解，能快速融入车载测试工作</div>
+  <!-- ===== ABOUT ===== -->
+  <section class="section" id="about">
+    <div class="section-header reveal">
+      <div class="section-label">About Me</div>
+      <h2 class="section-title">自我评价</h2>
+      <div class="section-line"></div>
     </div>
-    <div class="eval-item reveal">
-      <div class="eval-icon">🔍</div>
-      <div class="eval-title">调试能力</div>
-      <div class="eval-desc">熟练掌握 Linux 和 ADB 调试技能，独立完成车机日志抓取、问题定位与 Bug 提交，具备良好的分析总结能力</div>
+    <div class="strengths-grid">
+      <div class="strength-card reveal">
+        <span class="strength-icon">⚡</span>
+        <h3>专业背景</h3>
+        <p>电气工程专业出身，具备扎实的硬件基础认知，结合汽车行业经验，对车载系统有深入理解</p>
+      </div>
+      <div class="strength-card reveal">
+        <span class="strength-icon">🔍</span>
+        <h3>调试能力</h3>
+        <p>熟练运用 Linux 命令与 ADB 工具进行日志分析与问题定位，具备高效的 Bug 复现与根因分析能力</p>
+      </div>
+      <div class="strength-card reveal">
+        <span class="strength-icon">🚗</span>
+        <h3>实车测试</h3>
+        <p>拥有台架与实车双场景测试经验，能够在静态和动态环境下独立完成功能验证与稳定性测试</p>
+      </div>
+      <div class="strength-card reveal">
+        <span class="strength-icon">🤝</span>
+        <h3>团队协作</h3>
+        <p>善于与开发、产品团队沟通协作，具备清晰的 Bug 描述能力与高效的跨部门协调经验</p>
+      </div>
     </div>
-    <div class="eval-item reveal">
-      <div class="eval-icon">🚗</div>
-      <div class="eval-title">实车测试</div>
-      <div class="eval-desc">持有 C1 驾照，能够配合实车路测工作，适应出差和跟车测试的工作节奏</div>
-    </div>
-    <div class="eval-item reveal">
-      <div class="eval-icon">🤝</div>
-      <div class="eval-title">团队协作</div>
-      <div class="eval-desc">工作认真负责，学习能力强，善于沟通协作，具备较强的团队合作精神和抗压能力</div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- ===== CONTACT ===== -->
-<section class="contact-section" id="contact">
-  <div class="section-header reveal">
-    <div class="section-tag">Contact</div>
-    <h2 class="section-title">联系<span>方式</span></h2>
-  </div>
-  <div class="contact-cards">
-    <div class="contact-card reveal">
-      <div class="contact-icon">📞</div>
-      <div class="contact-label">电话</div>
-      <div class="contact-value">151-3948-5335</div>
+  <!-- ===== CONTACT ===== -->
+  <section class="section" id="contact">
+    <div class="section-header reveal">
+      <div class="section-label">Get In Touch</div>
+      <h2 class="section-title">联系方式</h2>
+      <div class="section-line"></div>
     </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">📧</div>
-      <div class="contact-label">邮箱</div>
-      <div class="contact-value"><a href="mailto:3399038994@qq.com">3399038994@qq.com</a></div>
+    <div class="contact-grid">
+      <a href="tel:15139485335" class="contact-card reveal">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">电话</div>
+          <div class="contact-value">151-3948-5335</div>
+        </div>
+      </a>
+      <a href="mailto:3399038994@qq.com" class="contact-card reveal">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-label">邮箱</div>
+          <div class="contact-value">3399038994@qq.com</div>
+        </div>
+      </a>
+      <div class="contact-card reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">户籍</div>
+          <div class="contact-value">河南</div>
+        </div>
+      </div>
     </div>
-    <div class="contact-card reveal">
-      <div class="contact-icon">📍</div>
-      <div class="contact-label">户籍</div>
-      <div class="contact-value">河南</div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- Footer -->
-<div class="footer">© 2025 赵梦祥 · 智能座舱测试工程师 · Made with ✦</div>
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>Designed with <span class="heart">♥</span> by 赵梦祥 · 2025</p>
+  </footer>
+
+</div>
 
 <script>
-// ===== PARTICLE SYSTEM =====
-const canvas = document.getElementById('particles');
-const ctx = canvas.getContext('2d');
-let W, H, particles = [], mouse = {x: null, y: null};
+// ===== STARFIELD CANVAS =====
+(function(){
+  const canvas=document.getElementById('bg-canvas');
+  const ctx=canvas.getContext('2d');
+  let w,h,stars=[],shootingStars=[];
+  const STAR_COUNT=260;
 
-function resizeCanvas() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+  function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight}
+  window.addEventListener('resize',resize);resize();
 
-class Particle {
-  constructor() { this.reset(); }
-  reset() {
-    this.x = Math.random() * W;
-    this.y = Math.random() * H;
-    this.vx = (Math.random() - 0.5) * 0.4;
-    this.vy = (Math.random() - 0.5) * 0.4;
-    this.r = Math.random() * 1.5 + 0.5;
-    this.alpha = Math.random() * 0.5 + 0.1;
-  }
-  update() {
-    this.x += this.vx;
-    this.y += this.vy;
-    if (this.x < 0 || this.x > W) this.vx *= -1;
-    if (this.y < 0 || this.y > H) this.vy *= -1;
-  }
-  draw() {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(0,229,255,${this.alpha})`;
-    ctx.fill();
-  }
-}
-
-function initParticles() {
-  particles = [];
-  const count = Math.min(120, Math.floor(W * H / 12000));
-  for (let i = 0; i < count; i++) particles.push(new Particle());
-}
-initParticles();
-
-function drawLines() {
-  for (let i = 0; i < particles.length; i++) {
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 150) {
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(0,229,255,${0.08 * (1 - dist / 150)})`;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
-      }
+  class Star{
+    constructor(){this.reset()}
+    reset(){
+      this.x=Math.random()*w;this.y=Math.random()*h;
+      this.size=Math.random()*1.8+.3;
+      this.opacity=Math.random()*.6+.2;
+      this.speed=Math.random()*.02+.005;
+      this.phase=Math.random()*Math.PI*2;
+      this.twinkleSpeed=Math.random()*.03+.01;
     }
-    // mouse interaction
-    if (mouse.x !== null) {
-      const dx = particles[i].x - mouse.x;
-      const dy = particles[i].y - mouse.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 200) {
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(mouse.x, mouse.y);
-        ctx.strokeStyle = `rgba(124,77,255,${0.15 * (1 - dist / 200)})`;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
+    update(t){
+      this.phase+=this.twinkleSpeed;
+      this.currentOpacity=this.opacity+Math.sin(this.phase)*.25;
+    }
+    draw(){
+      ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,220,255,${Math.max(0,this.currentOpacity)})`;
+      ctx.fill();
+      if(this.size>1.2){
+        ctx.beginPath();ctx.arc(this.x,this.y,this.size*2.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(100,255,218,${this.currentOpacity*.1})`;ctx.fill();
       }
     }
   }
-}
 
-function animateParticles() {
-  ctx.clearRect(0, 0, W, H);
-  particles.forEach(p => { p.update(); p.draw(); });
-  drawLines();
-  requestAnimationFrame(animateParticles);
-}
-animateParticles();
-
-document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-document.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
-
-// ===== TYPEWRITER =====
-const phrases = [
-  'Linux & ADB 调试专家',
-  '车载多媒体测试验证',
-  '蓝牙 & 语音模块测试',
-  'ADAS 智能驾驶功能认知',
-  '从需求到交付的全流程把控'
-];
-let phraseIdx = 0, charIdx = 0, isDeleting = false;
-const typeEl = document.getElementById('typewriter');
-
-function typewrite() {
-  const current = phrases[phraseIdx];
-  typeEl.textContent = isDeleting ? current.substring(0, charIdx--) : current.substring(0, charIdx++);
-  let delay = isDeleting ? 40 : 80;
-  if (!isDeleting && charIdx > current.length) { delay = 2000; isDeleting = true; }
-  if (isDeleting && charIdx < 0) { isDeleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; delay = 500; }
-  setTimeout(typewrite, delay);
-}
-typewrite();
-
-// ===== COUNTER ANIMATION =====
-function animateCounters() {
-  document.querySelectorAll('.hero-stat-num').forEach(el => {
-    const target = +el.dataset.target;
-    const duration = 1500;
-    const start = performance.now();
-    function step(now) {
-      const progress = Math.min((now - start) / duration, 1);
-      const ease = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.round(target * ease);
-      if (progress < 1) requestAnimationFrame(step);
+  class ShootingStar{
+    constructor(){this.reset()}
+    reset(){
+      this.x=Math.random()*w*1.5;this.y=Math.random()*h*.4;
+      this.len=Math.random()*120+60;this.speed=Math.random()*12+6;
+      this.opacity=1;this.decay=Math.random()*.015+.008;
+      this.angle=Math.PI/6+Math.random()*.2;
     }
-    requestAnimationFrame(step);
-  });
-}
-animateCounters();
+    update(){
+      this.x-=Math.cos(this.angle)*this.speed;
+      this.y+=Math.sin(this.angle)*this.speed;
+      this.opacity-=this.decay;
+    }
+    draw(){
+      if(this.opacity<=0)return;
+      const ex=this.x+Math.cos(this.angle)*this.len;
+      const ey=this.y-Math.sin(this.angle)*this.len;
+      const grad=ctx.createLinearGradient(this.x,this.y,ex,ey);
+      grad.addColorStop(0,`rgba(255,255,255,${this.opacity})`);
+      grad.addColorStop(1,`rgba(100,255,218,0)`);
+      ctx.beginPath();ctx.moveTo(this.x,this.y);ctx.lineTo(ex,ey);
+      ctx.strokeStyle=grad;ctx.lineWidth=1.5;ctx.stroke();
+    }
+  }
+
+  for(let i=0;i<STAR_COUNT;i++)stars.push(new Star());
+
+  // Nebula blobs
+  const nebulae=[
+    {x:.2,y:.3,r:300,color:'rgba(100,255,218,.012)'},
+    {x:.75,y:.6,r:350,color:'rgba(123,97,255,.012)'},
+    {x:.5,y:.15,r:250,color:'rgba(100,200,255,.008)'}
+  ];
+
+  let t=0;
+  function animate(){
+    ctx.clearRect(0,0,w,h);
+    // Nebulae
+    nebulae.forEach(n=>{
+      const grad=ctx.createRadialGradient(n.x*w,n.y*h,0,n.x*w,n.y*h,n.r);
+      grad.addColorStop(0,n.color);grad.addColorStop(1,'transparent');
+      ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+    });
+    // Stars
+    stars.forEach(s=>{s.update(t);s.draw()});
+    // Shooting stars
+    if(Math.random()<.003)shootingStars.push(new ShootingStar());
+    shootingStars.forEach(s=>{s.update();s.draw()});
+    shootingStars=shootingStars.filter(s=>s.opacity>0);
+    t++;requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== CURSOR GLOW =====
+(function(){
+  const glow=document.getElementById('cursorGlow');
+  let mx=-1000,my=-1000;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;glow.style.left=mx+'px';glow.style.top=my+'px';glow.style.opacity='1'});
+  document.addEventListener('mouseleave',()=>{glow.style.opacity='0'});
+})();
 
 // ===== SCROLL REVEAL =====
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('revealed');
-      // trigger skill bars
-      entry.target.querySelectorAll('.skill-bar').forEach(bar => {
-        bar.style.width = bar.dataset.width;
-      });
-    }
-  });
-}, { threshold: 0.15 });
+(function(){
+  const reveals=document.querySelectorAll('.reveal');
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach((entry,i)=>{
+      if(entry.isIntersecting){
+        setTimeout(()=>entry.target.classList.add('visible'),i*80);
+        observer.unobserve(entry.target);
+      }
+    });
+  },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  reveals.forEach(el=>observer.observe(el));
+})();
 
-document.querySelectorAll('.reveal, .timeline-item, .skill-card').forEach(el => observer.observe(el));
+// ===== ACTIVE NAV =====
+(function(){
+  const sections=document.querySelectorAll('section[id],.hero');
+  const sideLinks=document.querySelectorAll('.side-nav a');
+  const mobileLinks=document.querySelectorAll('.mobile-nav a');
+  function setActive(){
+    let current='hero';
+    sections.forEach(s=>{
+      const top=s.getBoundingClientRect().top;
+      if(top<window.innerHeight*.4)current=s.id;
+    });
+    sideLinks.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+current)});
+    mobileLinks.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+current)});
+  }
+  window.addEventListener('scroll',setActive);setActive();
+})();
 
-// ===== NAV SCROLL =====
-const nav = document.getElementById('nav');
-const sections = document.querySelectorAll('section[id], .hero, .contact-section');
-const navLinks = document.querySelectorAll('.nav-links a');
-
-window.addEventListener('scroll', () => {
-  // nav bg
-  nav.classList.toggle('scrolled', window.scrollY > 50);
-  // active link
-  let current = '';
-  sections.forEach(sec => {
-    const top = sec.offsetTop - 200;
-    if (window.scrollY >= top) current = sec.getAttribute('id');
-  });
-  navLinks.forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
-  });
-});
-
-// ===== SMOOTH SCROLL =====
-navLinks.forEach(a => {
-  a.addEventListener('click', e => {
-    e.preventDefault();
-    const target = document.querySelector(a.getAttribute('href'));
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-  });
-});
+// ===== COUNTER ANIMATION =====
+(function(){
+  const nums=document.querySelectorAll('.hero-stat .num');
+  let done=false;
+  function animateCounters(){
+    if(done)return;done=true;
+    nums.forEach(el=>{
+      const target=parseInt(el.textContent);
+      const suffix=el.querySelector('span')?.textContent||'';
+      let current=0;
+      const step=Math.max(1,Math.floor(target/30));
+      const timer=setInterval(()=>{
+        current+=step;
+        if(current>=target){current=target;clearInterval(timer)}
+        el.innerHTML=current+'<span>'+suffix+'</span>';
+      },40);
+    });
+  }
+  setTimeout(animateCounters,1200);
+})();
 </script>
 </body>
 </html>
